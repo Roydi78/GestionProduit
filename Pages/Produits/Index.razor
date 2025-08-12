@@ -1,0 +1,58 @@
+﻿@page "/Produits"
+@using GestionProduit.Models
+
+
+<h1 class="text-center mb-3">Liste des Produits</h1>
+
+<a class="btn btn-primary mb-3" href="/Produits/Create">Nouveau produit</a>
+
+@if (produits == null || !produits.Any())
+{
+    <div class="alert alert-info" role="alert">
+        Chargement en cours...</div>
+    <p class="text-center">Aucun produit trouvé.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Description</th>
+                <th>Prix</th>
+                <th>Date de création</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var produit in produits)
+            {
+                <tr>
+                    <td>@produit.Id</td>
+                    <td>@produit.Name</td>
+                    <td>@produit.Description</td>
+                    <td>@produit.Price.ToString("C")</td>
+                    <td>@produit.CreatedAt.ToString("dd/MM/yyyy")</td>
+                    <td style="white-space:nowrap">
+                        <a class="btn btn-warning btn-sm" href="/Produit/Edit/@produit.Id">Modifier</a>
+                        <a class="btn btn-danger btn-sm" href="/Produit/Delete/@produit.Id">Supprimer</a>
+                    </td>
+                 </tr>
+            }
+
+        </tbody>
+     </table>
+}
+     
+
+@code {
+    @inject HttpClient Http
+    private List<Produit>? produits;
+    
+    protected override async Task OnInitializedAsync()
+    {
+        produits = await Http.GetFromJsonAsync<List<Produit>>("https://localhost:5000/api/Produits");
+    }
+
+}

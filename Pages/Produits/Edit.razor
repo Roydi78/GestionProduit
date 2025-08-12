@@ -1,0 +1,115 @@
+﻿@page "/Produit/Edit/{Id:int}"
+@using GestionProduit.Models
+@using System.Text.Json.Nodes
+
+<div class="row">
+    <div class="col-lg-8">
+        <h1 class="mb-5">Modifier Produit</h1>
+
+        @if (produit == null)
+        {
+            <div class="alert alert-info" role="alert">
+                Chargement en cours...
+            </div>
+        }
+        else
+        {
+            <div class="row mb-3">
+                <label class="col-md-4 col-form-label">Id</label>
+                <div class="col-md-8">
+                    <input class="form-control-plaintext" value="@Id" readonly />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label class="col-md-4 col-form-label">Nom</label>
+                <div class="col-md-8">
+                    <input class="form-control" @bind="produitData.Name" />
+                    <span class="text-danger">@Errors["Name"]?[0]</span>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label class="col-md-4 col-form-label">Description</label>
+                <div class="col-md-8">
+                    <input class="form-control" @bind="produitData.Description" />
+                </div>
+            </div>
+            <div class="row mb-3">
+                <label class="col-md-4 col-form-label">Prix</label>
+                <div class="col-md-8">
+                    <input type="number" step="0.01" class="form-control" @bind="produitData.Price" />
+                    <span class="text-danger">@Errors["Price"]?[0]</span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="offset-md-4 col-md-4 d-grid">
+                    <button class="btn btn-primary" @onclick="SaveProduit">Enregistrer</button>
+                </div>
+                <div class="col-md-4 d-grid">
+                    <button class="btn btn-outline-primary" href="/Produits">Annuler</button>
+                </div>
+            </div>
+            
+        }
+    </div>
+</div>
+
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+    public Produit? produit = null;
+    public Produit produitData { get; set; } = new ();
+    public JsonNode Errors { get; set; } = new JsonObject();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            produit = await Http.GetFromJsonAsync<Produit>("https://localhost:5000/api/Produits/" + Id);
+            produitData.Name = produit?.Name ?? "";
+            produitData.Description = produit?.Description ?? "";
+            produitData.Price = produit?.Price > 0 ? produit.Price : 0;
+        
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erreur affichage produit: {ex.Message}");
+            Navigation.NavigateTo("/Produits");
+        }
+
+       
+    }
+
+    protected async Task SaveProduit()
+    {
+        var response = await Http.PutAsJsonAsync("https://localhost:5000/api/Produits/" + Id, produitData);
+
+        if (response.IsSuccessStatusCode)
+        {
+            Navigation.NavigateTo("/Produits");
+        }
+        else
+        {
+            var responseContent = await response.Content.ReadAsStringAsync();
+            // Gérer les erreurs ici
+            Console.WriteLine("Erreur lors de la modification du produit." + Id +":" + responseContent);
+
+            try
+            {
+                var errorJson = JsonNode.Parse(responseContent);
+                Errors = errorJson?["errors"] ?? new JsonObject();
+            }
+            catch (Exception ex)
+            {
+
+            }
+        }
+    }
+
+}

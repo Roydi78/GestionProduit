@@ -1,0 +1,31 @@
+﻿@page "/Produit/Delete/{Id:int}"
+
+
+<h1 class="mb-3">Supprimer un produit</h1>
+<p>Êtes-vous sûr de vouloir supprimer le produit avec l'ID @Id ?</p>
+<button class="btn btn-danger" @onclick="DeleteProduit">Supprimer</button>
+<button class="btn btn-secondary" href="/Produits">Annuler</button>
+
+
+
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    protected async Task DeleteProduit()
+    {
+        var response = await Http.DeleteAsync($"https://localhost:5000/api/Produits/{Id}");
+        if (response.IsSuccessStatusCode)
+        {
+            Navigation.NavigateTo("/Produits");
+        }
+        else
+        {
+            // Gérer les erreurs ici
+            Console.WriteLine("Erreur lors de la suppression du produit.");
+        }
+    }
+}
